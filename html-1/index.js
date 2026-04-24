@@ -1,22 +1,30 @@
-const URL = "https://thronesapi.com/api/v2/Characters";
+const API_URL = "https://thronesapi.com/api/v2/Characters";
+const select = document.querySelector("#character-list");
+const image = document.querySelector(".character-image");
 
-async function getCharacters() {
-    const response = await fetch(URL);
-    const characters = await response.json();
-
-    const select = document.querySelector("#character-list");
-    for (const character of characters) {
-        select.innerHTML += `<option value="${character.firstName} ${character.lastName}">${character.firstName} ${character.lastName}</option>`;
-    }
-
-    select.addEventListener("change", (e) => {
-        const image = document.querySelector(".character-image");
-        image.src = characters.find(
-            (character) =>
-                e.target.value.includes(character.firstName) &&
-                e.target.value.includes(character.lastName)
-        ).imageUrl;
+function fillSelect(characters) {
+    characters.forEach(({ firstName, lastName }) => {
+        const option = document.createElement("option");
+        option.value = `${firstName} ${lastName}`;
+        option.textContent = `${firstName} ${lastName}`;
+        select.appendChild(option);
     });
 }
 
-getCharacters();
+function onCharacterChange(characters) {
+    const selected = select.value;
+    const character = characters.find(({ firstName, lastName }) =>
+        selected === `${firstName} ${lastName}`
+    );
+    if (character) image.src = character.imageUrl;
+}
+
+async function init() {
+    const response = await fetch(API_URL);
+    const characters = await response.json();
+
+    fillSelect(characters);
+    select.addEventListener("change", () => onCharacterChange(characters));
+}
+
+init();
